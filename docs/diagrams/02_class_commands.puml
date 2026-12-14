@@ -1,0 +1,94 @@
+@startuml
+!include _style.iuml
+left to right direction
+title Class diagram 2 – Command pattern (undo / redo)
+
+interface Command {
+  + execute() throws InvalidDesignException
+  + undo()
+  + getName() : String
+}
+class CommandHistory {
+  - undoStack : Deque<Command>
+  - redoStack : Deque<Command>
+  - listeners : List<Runnable>
+  + execute(Command)
+  + undo() / redo()
+  + canUndo() / canRedo() : boolean
+  + peekUndoName() / peekRedoName() : String
+  + clear()
+  + addListener(Runnable)
+}
+abstract class "ChangePropertyCommand<T>" as CPC {
+  # model : DesignModel
+  - oldValue, newValue : T
+  # {abstract} get(Shirt) : T
+  # {abstract} set(Shirt, T)
+  + execute()   <i>validates a copy first</i>
+  + undo()
+}
+class ChangeCollarCommand
+class ChangeSleevesCommand
+class ChangeFabricCommand
+class ChangeColorCommand
+class ChangePocketCommand
+class ChangeSizeCommand
+class ChangeBlockColorCommand {
+  - zone : ColorZone
+}
+class AddStickerCommand
+class RemoveStickerCommand
+class MoveStickerCommand {
+  - fromArea, toArea : PrintArea
+  - fromX, fromY, toX, toY : double
+}
+class ResizeStickerCommand
+class ReorderStickerCommand
+class ReplaceStickerCommand
+class ChangeStickerInkCommand
+class EditStickerCommand {
+  - before, after : State
+  + {static} editText(..., runs) : EditStickerCommand
+  + {static} stretch(model, s, scale, stretch)
+  + {static} rotate / setRotation / flipHorizontal
+  + {static} flipVertical / place / fit
+  + {static} centreHorizontally / centreVertically
+}
+class ApplyDesignCommand {
+  - before, after : Shirt
+}
+class DesignController {
+  + execute(Command) : boolean
+  + undo() / redo()
+  + replaceDesign(Shirt)
+  + showError(title, message)
+}
+
+DesignController --> CommandHistory
+DesignController --> DesignModel
+CommandHistory o-- "0..*" Command
+Command <|.. CPC
+CPC <|-- ChangeCollarCommand
+CPC <|-- ChangeSleevesCommand
+CPC <|-- ChangeFabricCommand
+CPC <|-- ChangeColorCommand
+CPC <|-- ChangePocketCommand
+CPC <|-- ChangeSizeCommand
+Command <|.. ChangeBlockColorCommand
+Command <|.. AddStickerCommand
+Command <|.. RemoveStickerCommand
+Command <|.. MoveStickerCommand
+Command <|.. ResizeStickerCommand
+Command <|.. ReorderStickerCommand
+Command <|.. ReplaceStickerCommand
+Command <|.. ChangeStickerInkCommand
+Command <|.. EditStickerCommand
+Command <|.. ApplyDesignCommand
+CPC --> DesignModel
+note right of CommandHistory
+  execute(): command.execute(), push on undo stack,
+  clear redo stack, notify listeners (menu, buttons).
+  A failed command (InvalidDesignException)
+  is not stored – the design stays unchanged.
+end note
+@enduml

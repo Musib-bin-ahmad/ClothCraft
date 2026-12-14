@@ -1,0 +1,32 @@
+@startuml
+!include _style.iuml
+autonumber
+title UC3 – Undo / Redo
+actor Customer
+participant MainFrame as F
+participant DesignController as DC
+participant CommandHistory as CH
+participant Command as Cmd
+participant DesignModel as M
+participant "listeners\n(menu, views, price)" as L
+Customer -> F : Edit › Undo (Ctrl+Z)
+F -> DC : undo()
+DC -> CH : undo()
+alt undo stack empty
+  CH --> DC : nothing happens (menu item is disabled)
+else
+  CH -> CH : cmd = undoStack.pop()
+  CH -> Cmd : undo()
+  Cmd -> M : restore old value; fireDesignChanged()
+  M -> L : designChanged(shirt)
+  CH -> CH : redoStack.push(cmd)
+  CH -> L : notify history listeners\n(update "Undo …"/"Redo …" texts, enable/disable)
+end
+Customer -> F : Edit › Redo (Ctrl+Y)
+F -> DC : redo()
+DC -> CH : redo()
+CH -> CH : cmd = redoStack.pop()
+CH -> Cmd : execute()
+CH -> CH : undoStack.push(cmd)
+note over CH : A new execute() clears the redo stack.
+@enduml

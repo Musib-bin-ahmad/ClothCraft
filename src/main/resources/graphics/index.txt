@@ -1,0 +1,59 @@
+# name|category|label   (shown in the graphics gallery, in this order)
+stay_wild|Badges|Stay wild
+limited_edition|Badges|Limited edition
+athletic_dept|Badges|Athletic dept.
+varsity_23|Badges|Varsity 23
+compass|Badges|Compass
+anchor|Badges|Anchor
+basketball|Badges|Basketball
+good_vibes|Retro|Good vibes
+sunset|Retro|Sunset
+sunburst|Retro|Sunburst
+skyline|Retro|City of dreams
+coffee|Retro|But first coffee
+wave|Retro|Waves
+flames|Streetwear|Flames
+electric|Streetwear|Electric
+bolt|Streetwear|Bolt
+crown|Streetwear|Crown
+wings|Streetwear|Wings
+checker_heart|Streetwear|Checker heart
+evil_eye|Streetwear|Evil eye
+sparkle|Streetwear|Sparkle
+barcode|Streetwear|Barcode
+geo|Streetwear|Geometry
+mask|Streetwear|Mask
+mountains|Nature|Mountains
+pine_forest|Nature|Pine forest
+wave_circle|Nature|Ocean
+palm|Nature|Palm
+fern|Nature|Fern
+lotus|Nature|Lotus
+butterfly|Nature|Butterfly
+moon_phases|Nature|Moon phases
+calli_mohabbat|Calligraphy|Mohabbat – love (Urdu)
+calli_umeed|Calligraphy|Umeed – hope (Urdu)
+calli_sabr|Calligraphy|Sabr – patience (Kufi)
+calli_salaam|Calligraphy|Salaam – peace (Naskh)
+calli_ishq|Calligraphy|Ishq (Ruqaa)
+calli_zindagi|Calligraphy|Zindagi – life (Urdu)
+calli_khwab|Calligraphy|Khwab – dream (Urdu)
+calli_azadi|Calligraphy|Azadi – freedom
+calli_yaar|Calligraphy|Yaar – friend
+calli_dil|Calligraphy|Dil – heart (Kufi)
+word_dream_big|Words|Dream big (script)
+word_hustle|Words|Hustle (marker)
+word_no_pain|Words|No pain no gain
+word_chill|Words|Chill (comic)
+word_vintage|Words|Vintage soul (serif)
+word_love|Words|Love (calligraphy)
+icon_heart|Icons|Heart
+icon_star|Icons|Star
+icon_music|Icons|Music notes
+icon_paw|Icons|Paw
+icon_peace|Icons|Peace
+icon_smile|Icons|Smiley
+icon_rocket|Icons|Rocket
+icon_moon_star|Icons|Crescent & star
+icon_flower|Icons|Flower
+icon_diamond|Icons|Diamond

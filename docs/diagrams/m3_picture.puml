@@ -1,0 +1,28 @@
+@startuml
+!include _style.iuml
+autonumber
+title Main function 3 – Save as picture (JPEG / PNG)
+actor Customer
+participant MainFrame as F
+participant ShirtCanvas as V
+participant MockupExporter as E
+participant ShirtRenderer3D as R
+participant PictureWriter as W
+Customer -> F : File › Save as picture (Ctrl+Shift+P)
+F -> Customer : file chooser (JPEG / PNG filter)
+Customer --> F : my-shirt.jpg
+F -> V : getYaw()
+F -> E : render(shirt, yaw, 1600, 1600)
+E -> R ** : new ShirtRenderer3D()
+E -> R : update(shirt); render(3200, 3200, yaw, …)
+E -> E : scale down (smooth edges)
+E --> F : image
+F -> W : writeFile(image, file)
+alt .jpg / .jpeg
+  W -> W : onWhite(image); JPEG quality 0.92
+else .png
+  W -> W : ImageIO.write(png) – keeps transparency
+end
+W --> F : written file
+F -> Customer : toast "Saved my-shirt.jpg"
+@enduml

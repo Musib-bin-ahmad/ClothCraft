@@ -1,0 +1,18 @@
+# file|name shown in the font list|group
+NotoNastaliqUrdu_700Bold.ttf|Nastaliq – Noto (Urdu)|Urdu / Arabic
+Gulzar_400Regular.ttf|Nastaliq – Gulzar (Urdu)|Urdu / Arabic
+Amiri_700Bold.ttf|Naskh – Amiri|Urdu / Arabic
+ReemKufi_700Bold.ttf|Kufi – Reem|Urdu / Arabic
+ArefRuqaa_700Bold.ttf|Ruqaa – Aref|Urdu / Arabic
+Lalezar_400Regular.ttf|Display – Lalezar|Urdu / Arabic
+Rakkas_400Regular.ttf|Display – Rakkas|Urdu / Arabic
+Marhey_700Bold.ttf|Rounded – Marhey|Urdu / Arabic
+Cairo_900Black.ttf|Modern – Cairo Black|Urdu / Arabic
+BebasNeue_400Regular.ttf|Bebas Neue|Latin
+Oswald_700Bold.ttf|Oswald Bold|Latin
+Bangers_400Regular.ttf|Bangers (comic)|Latin
+PermanentMarker_400Regular.ttf|Permanent Marker|Latin
+Pacifico_400Regular.ttf|Pacifico (script)|Latin
+Lobster_400Regular.ttf|Lobster (script)|Latin
+GreatVibes_400Regular.ttf|Great Vibes (calligraphy)|Latin
+PlayfairDisplay_900Black.ttf|Playfair Display Black|Latin

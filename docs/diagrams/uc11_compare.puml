@@ -1,0 +1,28 @@
+@startuml
+!include _style.iuml
+autonumber
+title UC11 – Compare designs (optional, implemented)
+actor Customer
+participant MainFrame as F
+participant JFileChooser as FC
+participant SerializationService as S
+participant CompareDialog as C
+participant PriceCalculator as P
+Customer -> F : File › Compare designs…
+F -> FC : showOpenDialog (multi-selection)
+FC --> F : files
+alt not exactly two files
+  F -> Customer : "Please select exactly two design files"
+else
+  F -> S : loadDesign(file1)
+  F -> S : loadDesign(file2)
+  alt a file cannot be loaded
+    S --> F : SaveLoadException
+    F -> Customer : error message
+  else
+    F -> C ** : new CompareDialog(frame, left, name1, right, name2)
+    C -> P : calculate(left), calculate(right)
+    C -> Customer : previews, properties and prices side by side
+  end
+end
+@enduml

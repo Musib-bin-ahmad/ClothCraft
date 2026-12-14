@@ -1,0 +1,19 @@
+@startuml
+!include _style.iuml
+autonumber
+title UC10 – View order history
+actor Customer
+participant MainFrame as F
+participant OrderHistoryDialog as D
+participant OrderHistory as H
+participant "orders JTable" as T1
+participant "items JTable" as T2
+Customer -> F : Order › History
+F -> D ** : new OrderHistoryDialog(frame, history)
+D -> H : getOrders()
+D -> T1 : fill rows (id, date, quantity, total)
+note right of T1 : No orders → empty table.
+Customer -> T1 : selects an order
+T1 -> D : ListSelectionListener
+D -> T2 : fill rows with that order's items
+@enduml

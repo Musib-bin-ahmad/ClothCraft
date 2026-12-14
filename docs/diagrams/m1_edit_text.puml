@@ -1,0 +1,28 @@
+@startuml
+!include _style.iuml
+autonumber
+title Main function 1 – Edit text on the board, one word in another size / colour
+actor Customer
+participant PatternPanel as P
+participant PrintActions as A
+participant TextEditPopup as T
+participant "JTextPane +\nUndoManager" as Box
+participant TextSticker as S
+participant DesignController as DC
+participant EditStickerCommand as Cmd
+Customer -> P : double-clicks a text print
+P -> A : editText(sticker, point)
+A -> T ** : open(parent, controller, sticker, point)
+T -> Box : load text and TextRuns as styled document
+Customer -> Box : types (Enter = new line, Ctrl+Z undoes typing)
+Box -> T : DocumentListener → preview() (invokeLater)
+T -> S : apply(text, font, …, runs) – live preview only
+Customer -> Box : selects a word, clicks A+ and a colour
+T -> Box : styleSelection(size, rgb, bold)\n(one CompoundEdit → one Ctrl+Z)
+Customer -> T : Done (Ctrl+Enter)
+T -> T : runs = runsFromBox()
+T -> S : put the old values back
+T -> Cmd ** : EditStickerCommand.editText(..., runs)
+T -> DC : execute(cmd) → one undo step
+note over T : Esc = cancel: old text stays;\na new, cancelled text is removed again.
+@enduml

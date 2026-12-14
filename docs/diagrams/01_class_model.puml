@@ -1,0 +1,179 @@
+@startuml
+!include _style.iuml
+title Class diagram 1 – design model, fabrics (Strategy) and builder
+left to right direction
+
+abstract class ClothingItem <<Serializable>> {
+  - fabric : Fabric
+  - colorRgb : int
+  - size : Size
+  # ClothingItem(fabric, colorRgb, size)
+  + {abstract} getTypeName() : String
+  + {abstract} getDescription() : String
+  + getFabric() / setFabric(Fabric)
+  + getColorRgb() / setColorRgb(int)
+  + getSize() / setSize(Size)
+}
+class Shirt {
+  - collar : CollarType
+  - sleeves : SleeveType
+  - pocket : PocketOption
+  - stickers : ArrayList<Sticker>
+  - sleeveRgb, trimRgb, cuffRgb, hemRgb : Integer
+  + getZoneColorRgb(ColorZone) : int
+  + setZoneColor(ColorZone, Integer)
+  + isColorBlocked() : boolean
+  + getStickers() : List<Sticker>
+  + getStickers(PrintArea) : List<Sticker>
+  + addSticker(Sticker) / removeSticker(Sticker) : int
+  + moveSticker(Sticker, int)
+  + copy() : Shirt
+}
+class Sticker <<Serializable>> {
+  - imagePath : String
+  - area : PrintArea
+  - x, y, scale : double
+  - tintRgb : Integer
+  - rotation, stretch : Double
+  - flipH, flipV : Boolean
+  - opacity : Integer
+  + setPosition(x, y) / setPositionWrapping(x, y)
+  + moveTo(PrintArea, x, y)
+  + setScale(double) / setStretch(double)
+  + setRotation(double) / setOpacity(int)
+  + copyLookTo(Sticker)
+  + placedAt(PrintArea, x, y, scale) : Sticker
+  + copy() : Sticker
+}
+class TextSticker {
+  - text : String
+  - fontName : String
+  - bold, italic, upperCase : boolean
+  - align : Integer
+  - lineSpacing : Double
+  - outlineRgb : Integer
+  - arched : Boolean
+  - runs : ArrayList<TextRun>
+  + setText(String) / getLines() : String[]
+  + setStyle(font, bold, italic, caps)
+  + getRuns() / setRuns(List<TextRun>)
+  + setAlign(int) / setLineSpacing(double)
+}
+class TextRun <<record>> {
+  start : int
+  end : int
+  size : double
+  rgb : Integer
+  bold : boolean
+  + isPlain() : boolean
+}
+enum CollarType {
+  NONE
+  ROUND
+  V_NECK
+  POLO
+  + getExtraPrice() : double
+}
+enum SleeveType {
+  SLEEVELESS
+  SHORT
+  LONG
+  + getExtraPrice() : double
+}
+enum PocketOption {
+  NONE
+  LEFT_CHEST
+  BOTH
+  + getExtraPrice() : double
+}
+enum Size {
+  S
+  M
+  L
+  XL
+  XXL
+}
+enum ColorZone {
+  SLEEVES
+  COLLAR
+  CUFFS
+  HEM
+}
+enum PrintArea {
+  FRONT
+  BACK
+  LEFT_SLEEVE
+  RIGHT_SLEEVE
+  LABEL
+  + contains(x, y) : boolean
+  + opposite() : PrintArea
+}
+
+interface Fabric <<Serializable>> {
+  + getName() : String
+  + getPriceMultiplier() : double
+  + paintTexture(Graphics2D, Rectangle2D)
+}
+abstract class AbstractFabric {
+  - name : String
+  - priceMultiplier : double
+}
+class Cotton
+class Linen
+class Denim
+class Silk
+class FabricRegistry {
+  - {static} FABRICS : HashMap<String, Fabric>
+  + {static} get(String) : Fabric
+  + {static} getAll() : List<Fabric>
+  + {static} getDefault() : Fabric
+}
+
+class DesignModel {
+  - shirt : Shirt
+  - listeners : ArrayList<DesignListener>
+  + getShirt() / setShirt(Shirt)
+  + addListener(DesignListener)
+  + fireDesignChanged()
+}
+interface DesignListener {
+  + designChanged(Shirt)
+}
+interface Priceable {
+  + getPrice() : double
+}
+class ShirtBuilder {
+  + collar(CollarType) : ShirtBuilder
+  + sleeves(SleeveType) : ShirtBuilder
+  + fabric(Fabric) : ShirtBuilder
+  + color(int) : ShirtBuilder
+  + pocket(PocketOption) : ShirtBuilder
+  + size(Size) : ShirtBuilder
+  + addSticker(Sticker) : ShirtBuilder
+  + build() : Shirt
+  + {static} defaultShirt() : Shirt
+}
+
+ClothingItem <|-- Shirt
+Sticker <|-- TextSticker
+TextSticker *-- "0..*" TextRun : runs
+Shirt *-- "0..*" Sticker : stickers
+Shirt --> CollarType
+Shirt --> SleeveType
+Shirt --> PocketOption
+Shirt ..> ColorZone
+Sticker --> PrintArea
+ClothingItem --> Fabric : strategy
+ClothingItem --> Size
+Fabric <|.. AbstractFabric
+AbstractFabric <|-- Cotton
+AbstractFabric <|-- Linen
+AbstractFabric <|-- Denim
+AbstractFabric <|-- Silk
+FabricRegistry o-- "4" Fabric
+DesignModel o-- "1" Shirt
+DesignModel o-- "0..*" DesignListener
+ShirtBuilder ..> Shirt : creates
+ShirtBuilder ..> DesignValidator : validates
+class DesignValidator
+@enduml

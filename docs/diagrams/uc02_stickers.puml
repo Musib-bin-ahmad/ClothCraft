@@ -1,0 +1,37 @@
+@startuml
+!include _style.iuml
+autonumber
+title UC2 – Manage stickers (add, move, resize, delete)
+actor Customer
+participant StickerGalleryPanel as G
+participant PatternPanel as P
+participant DesignController as DC
+participant CommandHistory as CH
+participant "AddStickerCommand /\nMoveStickerCommand /\nResizeStickerCommand /\nRemoveStickerCommand" as Cmd
+participant Shirt
+participant DesignModel as M
+Customer -> G : clicks a graphic
+G -> G : ImageLoader.load(path)
+alt image cannot be read
+  G -> Customer : showError("Cannot use this image"), nothing added
+else ok
+  G -> Cmd ** : new AddStickerCommand(model, sticker)
+  G -> DC : execute(cmd)
+  DC -> CH : execute(cmd)
+  CH -> Cmd : execute()
+  Cmd -> Shirt : addSticker(sticker)  (max. MAX_STICKERS)
+  Cmd -> M : fireDesignChanged()
+end
+Customer -> P : drags the print
+P -> Shirt : setPositionWrapping(x, y) (live preview,\nclamped to the print area)
+Customer -> P : releases the mouse
+P -> P : put the print back to its start position
+P -> DC : execute(new MoveStickerCommand(from, to))
+DC -> CH : execute → one undo step
+Customer -> P : corner handle / mouse wheel
+P -> DC : execute(new ResizeStickerCommand(s, scale))
+Customer -> P : side handle
+P -> DC : execute(EditStickerCommand.stretch(s, scale, stretch))
+Customer -> P : Delete key
+P -> DC : execute(new RemoveStickerCommand(s))
+@enduml

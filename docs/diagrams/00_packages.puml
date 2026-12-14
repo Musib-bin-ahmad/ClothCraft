@@ -1,0 +1,44 @@
+@startuml
+!include _style.iuml
+title Package overview (arrows = "uses")
+package "com.clothcraft" {
+  [App]
+  package ui as UI #F3F0FF
+  package command
+  package model
+  package fabric
+  package builder
+  package service
+  package order
+  package persistence
+  package ai
+  package exception
+}
+App --> UI
+App --> persistence
+UI --> command
+UI --> model
+UI --> service
+UI --> order
+UI --> persistence
+UI --> ai
+command --> model
+command --> service
+builder --> model
+builder --> service
+model --> fabric
+service --> model
+order --> model
+order --> service
+persistence --> model
+persistence --> order
+ai --> persistence
+command ..> exception
+service ..> exception
+persistence ..> exception
+note bottom of model
+  model, fabric, builder, command, service, order,
+  persistence and ai contain no Swing code:
+  they are unit-tested without a window.
+end note
+@enduml

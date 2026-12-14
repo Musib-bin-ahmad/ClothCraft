@@ -1,0 +1,29 @@
+@startuml
+!include _style.iuml
+autonumber
+title UC8 – Manage cart
+actor Customer
+participant MainFrame as F
+participant CartDialog as D
+participant JTable
+participant CartTableModel as TM
+participant Cart
+Customer -> F : Order › Cart
+alt cart is empty
+  F -> Customer : information message "Your cart is empty"
+else
+  F -> D ** : new CartDialog(frame, cart, history, saver)
+  D -> JTable : shows the rows (design, size, unit price, qty, total)
+  Customer -> JTable : edits a quantity
+  JTable -> TM : setValueAt(q, row, QUANTITY)
+  alt q < 1
+    TM -> Customer : rejected (value restored)
+  else
+    TM -> Cart : setQuantity(row, q)
+    TM -> TM : fireTableRowsUpdated
+  end
+  Customer -> D : "Remove" selected row
+  D -> Cart : remove(row)
+  D -> D : update subtotal, discount and total labels
+end
+@enduml

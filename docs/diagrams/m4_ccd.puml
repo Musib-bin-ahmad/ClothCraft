@@ -1,0 +1,25 @@
+@startuml
+!include _style.iuml
+autonumber
+title Main function 4 – Open .ccd files with a double-click
+actor Customer
+participant MainFrame as F
+participant FileAssociation as FA
+participant "reg.exe (Windows)" as REG
+participant "Windows Explorer" as OS
+participant App
+Customer -> F : Help › Open .ccd files with a double-click
+F -> FA ** : new FileAssociation()  (current java.home + class path)
+F -> Customer : explain and confirm
+F -> FA : install()
+loop windowsRegistryCommands()
+  FA -> REG : reg add HKCU\\Software\\Classes\\... /f
+end
+FA -> FA : writeLauncher() → Desktop\\ClothCraft.bat
+FA --> F : report
+== later ==
+Customer -> OS : double-clicks my-shirt.ccd
+OS -> App : javaw -cp ... com.clothcraft.App "my-shirt.ccd"
+App -> F ** : new MainFrame(history, file)
+App -> F : openDesignFile(args[0])  (→ UC6)
+@enduml

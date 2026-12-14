@@ -1,0 +1,31 @@
+@startuml
+!include _style.iuml
+autonumber
+title UC9 – Place order
+actor Customer
+participant CartDialog as D
+participant OrderHistory as H
+participant DesignValidator as V
+participant Order
+participant Cart
+participant SerializationService as S
+Customer -> D : clicks "Place order"\n(disabled when the cart is empty)
+D -> Customer : confirm "n shirt(s), total € …?"
+alt Cancel
+  Customer --> D : Cancel – nothing changes
+else OK
+  D -> H : placeOrder(cart)
+  loop each item
+    H -> V : validate(item.getDesign())
+  end
+  H -> Order ** : new Order(nextId++, now, items)
+  H -> H : orders.add(order)
+  H -> Cart : clear()
+  H --> D : order
+  D -> S : saveHistory(history, file)
+  alt write error
+    S --> D : SaveLoadException → warning\n(order is still placed)
+  end
+  D -> Customer : "Order #id placed. Total: € …"
+end
+@enduml

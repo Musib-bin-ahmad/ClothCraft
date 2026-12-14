@@ -1,0 +1,31 @@
+@startuml
+!include _style.iuml
+autonumber
+title UC5 – Save design (Save / Save as)
+actor Customer
+participant MainFrame as F
+participant JFileChooser as FC
+participant SerializationService as S
+participant DesignFile as DF
+participant ObjectOutputStream as OOS
+Customer -> F : File › Save (Ctrl+S)
+alt design was never saved, or Save as (Ctrl+Shift+S)
+  F -> FC : showSaveDialog()
+  FC --> F : file (".ccd" added if missing)
+  opt file exists
+    F -> Customer : "Overwrite it?"
+    Customer --> F : Yes / No (No = stop)
+  end
+end
+F -> S : saveDesign(shirt, file)
+S -> S : read the bytes of every uploaded / AI picture
+S -> DF ** : new DesignFile(shirt, images)
+S -> OOS : writeObject(designFile)
+alt write error
+  S --> F : SaveLoadException
+  F -> Customer : "Save failed" message
+else
+  F -> F : currentFile = file; update title
+  F -> Customer : toast "Saved my-shirt.ccd"
+end
+@enduml

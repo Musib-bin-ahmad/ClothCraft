@@ -1,0 +1,28 @@
+@startuml
+!include _style.iuml
+autonumber
+title UC7 – Add to cart
+actor Customer
+participant MainFrame as F
+participant DesignValidator as V
+participant AddToCartDialog as D
+participant PriceCalculator as P
+participant Cart
+Customer -> F : Order › Add to cart (Ctrl+K)
+F -> V : validate(shirt)
+alt invalid design
+  V --> F : InvalidDesignException
+  F -> Customer : "Cannot add to cart" – nothing added
+else valid
+  F -> D ** : new AddToCartDialog(frame, shirt, cart)
+  Customer -> D : enters quantity per size
+  D -> D : quantity < 1 for a size → that size is skipped
+  loop each size with quantity ≥ 1
+    D -> D : copy = shirt.copy() with that size
+    D -> P : calculate(copy)
+    D -> Cart : add(copy, unitPrice, quantity)
+  end
+  D --> F : getAdded()
+  F -> Customer : toast "n shirt(s) added · cart € …"\n(volume discount shown)
+end
+@enduml

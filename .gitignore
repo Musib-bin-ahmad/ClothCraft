@@ -1,0 +1,29 @@
+# Build output
+target/
+bin/
+out/
+*.class
+
+# IDE settings
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# VS Code Java upgrade tool leftovers
+.github/modernize/
+
+# Pictures exported while testing
+/*.jpg
+/*.png
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Never commit secrets or personal data
+*.properties
+!src/**/*.properties
+*.ser

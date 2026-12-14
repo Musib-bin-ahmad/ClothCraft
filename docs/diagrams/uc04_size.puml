@@ -1,0 +1,24 @@
+@startuml
+!include _style.iuml
+autonumber
+title UC4 – Get size recommendation
+actor Customer
+participant SizeRecommenderDialog as D
+participant SizeRecommender as R
+participant DesignController as DC
+participant ChangeSizeCommand as Cmd
+Customer -> D : enters height, weight, shoulder width\nand clicks "Recommend"
+D -> R : recommend(height, weight, shoulder) (Strings)
+R -> R : parse and check ranges
+alt missing or out of range
+  R --> D : InvalidMeasurementException
+  D -> Customer : error message, no suggestion,\n"Apply" disabled
+else valid
+  R -> R : rule-based score → Size
+  R --> D : Size (e.g. L)
+  D -> Customer : "Suggested size: L"
+  Customer -> D : clicks "Apply"
+  D -> Cmd ** : new ChangeSizeCommand(model, L)
+  D -> DC : execute(cmd)  (undoable)
+end
+@enduml

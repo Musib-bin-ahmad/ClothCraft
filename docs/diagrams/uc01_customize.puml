@@ -1,0 +1,35 @@
+@startuml
+!include _style.iuml
+autonumber
+title UC1 – Customize shirt (e.g. change the collar)
+actor Customer
+participant CustomizerPanel as UI
+participant DesignController as DC
+participant CommandHistory as CH
+participant ChangeCollarCommand as Cmd
+participant DesignValidator as V
+participant DesignModel as M
+participant "PriceCard /\nShirtCanvas /\nPatternPanel" as L
+Customer -> UI : picks "Polo"
+UI -> Cmd ** : new ChangeCollarCommand(model, POLO)
+UI -> DC : execute(cmd)
+DC -> CH : execute(cmd)
+CH -> Cmd : execute()
+Cmd -> M : getShirt().copy()
+Cmd -> V : validate(candidate)
+alt valid combination
+  Cmd -> M : shirt.setCollar(POLO)
+  Cmd -> M : fireDesignChanged()
+  M -> L : designChanged(shirt)
+  L -> L : recalculate price (PriceCalculator)\nredraw 2D pattern and 3D view
+  CH -> CH : undoStack.push(cmd); redoStack.clear()
+  DC --> UI : true
+else invalid combination
+  V --> Cmd : InvalidDesignException
+  Cmd --> CH : exception (shirt unchanged)
+  CH --> DC : exception, nothing stored
+  DC -> Customer : showError("Invalid design")
+  DC --> UI : false
+  UI -> UI : showDesign(shirt) – selection reset\nto the previous value
+end
+@enduml

@@ -1,0 +1,5 @@
+The fonts in this folder are from Google Fonts and are licensed under the
+SIL Open Font License 1.1 (https://openfontlicense.org): Noto Nastaliq Urdu,
+Gulzar, Amiri, Reem Kufi, Aref Ruqaa, Lalezar, Rakkas, Marhey, Cairo,
+Bebas Neue, Oswald, Bangers, Permanent Marker, Pacifico, Lobster,
+Great Vibes and Playfair Display. They may be bundled with software.

@@ -1,0 +1,31 @@
+@startuml
+!include _style.iuml
+autonumber
+title Main function 2 – Create a print with AI
+actor Customer
+participant AiDesignDialog as D
+participant PromptBuilder as PB
+participant ImageGenerators as IG
+participant "ImageGenerator\n(Pollinations / Gemini)" as G
+participant "SwingWorker\n(background)" as W
+participant ImageUploader as U
+participant DesignController as DC
+Customer -> D : describes the idea, picks style and colours
+D -> PB : build(idea, style, palette, ...)
+PB --> D : prompt
+Customer -> D : "Generate"
+D -> IG : create(settings)
+IG --> D : generator for the chosen provider
+D -> W : execute() – the window stays responsive
+W -> G : generate(prompt) (HTTPS)
+alt error (no key, quota, network …)
+  G --> W : GenerationException(reason)
+  W -> D : showStatus(explanation, "use the free generator")
+else picture
+  G --> W : BufferedImage
+  W -> D : preview
+  Customer -> D : "Use this design"
+  D -> U : addGenerated(image, name, area, removeBackground)
+  U -> DC : execute(new AddStickerCommand(...))
+end
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+!include _style.iuml
+autonumber
+title UC6 – Load design (File › Open, drag & drop or double-click on a .ccd)
+actor Customer
+participant MainFrame as F
+participant SerializationService as S
+participant ObjectInputStream as OIS
+participant DesignController as DC
+participant DesignModel as M
+participant CommandHistory as CH
+Customer -> F : File › Open, choose file
+F -> F : openDesignFile(file)
+F -> S : loadDesign(file)
+S -> OIS : readObject()
+alt damaged or wrong file
+  OIS --> S : IOException / ClassCastException / …
+  S --> F : SaveLoadException
+  F -> Customer : "Open failed" – current design is kept
+else DesignFile (or old plain Shirt)
+  S -> S : unpack embedded pictures that are\nmissing on this computer (~/.clothcraft/images)
+  S --> F : shirt
+  F -> DC : replaceDesign(shirt)
+  DC -> M : setShirt(shirt) → fireDesignChanged()
+  DC -> CH : clear()  (undo history is cleared)
+  F -> F : currentFile = file; update title
+end
+@enduml

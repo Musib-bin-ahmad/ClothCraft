@@ -1,0 +1,16 @@
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam ArrowColor #444444
+skinparam ClassBorderColor #555555
+skinparam ClassBackgroundColor #FBFBFB
+skinparam ClassHeaderBackgroundColor #E8E4F8
+skinparam PackageBorderColor #8A7FC7
+skinparam ParticipantBorderColor #555555
+skinparam ParticipantBackgroundColor #EFEBFB
+skinparam ActorBorderColor #555555
+skinparam SequenceLifeLineBorderColor #999999
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #C9B458
+hide empty members

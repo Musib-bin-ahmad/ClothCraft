@@ -1,0 +1,130 @@
+@startuml
+!include _style.iuml
+left to right direction
+title Class diagram 3 – orders, services, persistence, AI and exceptions
+
+package order {
+  class Cart {
+    - items : ArrayList<OrderItem>
+    + add(Shirt, unitPrice, quantity) : OrderItem
+    + setQuantity(row, quantity)
+    + remove(row)
+    + getSubtotal() / getDiscount() : double
+    + getPrice() : double
+    + clear()
+  }
+  class OrderItem <<Serializable>> {
+    - design : Shirt
+    - unitPrice : double
+    - quantity : int
+    + getPrice() : double
+  }
+  class Order <<Serializable>> {
+    - id : int
+    - date : LocalDateTime
+    - items : ArrayList<OrderItem>
+    + getPrice() : double
+  }
+  class OrderHistory <<Serializable>> {
+    - orders : ArrayList<Order>
+    - nextId : int
+    + placeOrder(Cart) : Order
+    + getOrders() : List<Order>
+  }
+}
+package service {
+  class PriceCalculator {
+    + {static} BASE_PRICE, STICKER_PRICE, COLOR_BLOCK_PRICE
+    - sizeFactors : HashMap<Size, Double>
+    + calculate(Shirt) : double
+    + {static} total(Collection<Priceable>) : double
+  }
+  class SizeRecommender {
+    + recommend(height, weight, shoulder) : Size
+  }
+  class DesignValidator {
+    + {static} MAX_STICKERS : int
+    + validate(Shirt)
+    + isValid(Shirt) : boolean
+  }
+  class VolumeDiscount {
+    + {static} rate(quantity) : double
+    + {static} discount(subtotal, quantity) : double
+  }
+  class Vectorizer {
+    + {static} trace(image, colours, smoothness) : VectorArt
+  }
+  class VectorArt {
+    + render(width) : BufferedImage
+    + toSvg() : String
+    + {static} fromSvg(String) : VectorArt
+  }
+  class "PrintQuality / Personalization /\nLabelPreset / DesignIdeas /\nBackgroundRemover" as misc
+}
+package persistence {
+  class SerializationService {
+    + saveDesign(Shirt, File)
+    + loadDesign(File) : Shirt
+    + saveHistory(OrderHistory, File)
+    + loadHistory(File) : OrderHistory
+  }
+  class DesignFile <<Serializable>> {
+    - design : Shirt
+    - images : LinkedHashMap<String, byte[]>
+  }
+  class ImageStore
+  class PictureWriter {
+    + {static} write(image, folder, base, Format) : List<File>
+    + {static} writeFile(image, File) : File
+  }
+  class FileAssociation {
+    + openCommand(arg) : String
+    + windowsRegistryCommands() : List<List<String>>
+    + writeLauncher() : File
+    + install() : String
+  }
+  class AppSettings
+}
+package ai {
+  interface ImageGenerator {
+    + generate(prompt) : BufferedImage
+  }
+  class PollinationsImageGenerator
+  class GeminiImageGenerator
+  class ImageGenerators {
+    + {static} create(AppSettings) : ImageGenerator
+  }
+  class PromptBuilder
+  class GenerationException
+}
+package exception {
+  class InvalidDesignException
+  class SaveLoadException
+  class InvalidMeasurementException
+}
+interface Priceable
+Priceable <|.. Cart
+Priceable <|.. OrderItem
+Priceable <|.. Order
+Cart *-- "0..*" OrderItem
+Order *-- "1..*" OrderItem
+OrderHistory *-- "0..*" Order
+OrderHistory ..> Cart : empties
+OrderHistory ..> DesignValidator
+Cart ..> VolumeDiscount
+PriceCalculator ..> Priceable
+SerializationService ..> DesignFile
+SerializationService ..> OrderHistory
+Vectorizer ..> VectorArt
+ImageGenerator <|.. PollinationsImageGenerator
+ImageGenerator <|.. GeminiImageGenerator
+ImageGenerators ..> ImageGenerator : creates
+ImageGenerators ..> AppSettings
+DesignValidator ..> InvalidDesignException : throws
+SizeRecommender ..> InvalidMeasurementException : throws
+SerializationService ..> SaveLoadException : throws
+note bottom of exception : all four exception classes\n(incl. ai.GenerationException)\nextend java.lang.Exception
+order -[hidden]down- service
+persistence -[hidden]down- ai
+ai -[hidden]down- exception
+@enduml

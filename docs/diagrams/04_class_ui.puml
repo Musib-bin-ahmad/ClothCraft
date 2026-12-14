@@ -1,0 +1,105 @@
+@startuml
+!include _style.iuml
+title Class diagram 4 – Swing user interface (main classes)
+
+class App {
+  + {static} main(String[])
+}
+class MainFrame <<JFrame>> {
+  - currentFile : File
+  - cart : Cart
+  + openDesignFile(File)
+  - saveDesign() / saveDesignAs()
+  - saveAsPicture()
+  - addToCart() / openCart()
+  - compareDesigns()
+  - setUpFileAssociation()
+}
+class TopBar <<JPanel>>
+class DesignController
+class SelectionModel {
+  + getSelected() / setSelected(Sticker)
+  + getActiveArea() / setActiveArea(PrintArea)
+}
+class PatternPanel <<JPanel>> {
+  <i>flat pattern pieces; drag, resize,</i>
+  <i>stretch and rotate handles</i>
+}
+class ShirtCanvas <<JPanel>> {
+  <i>3D view; drag to turn or move prints</i>
+  + showArea(PrintArea)
+  + getYaw() : double
+}
+class ShirtRenderer3D {
+  + update(Shirt, Sticker)
+  + render(w, h, yaw, pitch, zoom) : Frame
+}
+class ShirtPainter <<utility>> {
+  + {static} paintFront(Graphics2D, Shirt)
+  + {static} paintBack(Graphics2D, Shirt)
+  + {static} paintSleeve(...)
+}
+class StickerImages <<utility>> {
+  + {static} imageForWidth(Sticker, w)
+  + {static} renderText(TextSticker, rgb)
+}
+class SidebarPanel <<JPanel>> {
+  <i>tabs: Add, Layers, Shirt, Studio</i>
+}
+class StickerGalleryPanel <<JPanel>>
+class LayersPanel <<JPanel>>
+class CustomizerPanel <<JPanel>> {
+  <i>collar, sleeves, fabric, pocket,</i>
+  <i>size, colour and colour zones</i>
+}
+class StudioPanel <<JPanel>>
+class PriceCard <<JPanel>>
+class PrintActions {
+  + copy() / paste() / delete()
+  + rotate(deg) / mirror() / fit()
+  + editText(TextSticker, Point)
+  + vectorize()
+}
+class TextEditPopup <<JDialog>> {
+  <i>JTextPane + UndoManager</i>
+  - styleSelection(size, rgb, bold)
+  - runsFromBox() : List<TextRun>
+}
+class ImageUploader
+class "SizeRecommenderDialog\nAddToCartDialog\nCartDialog (JTable)\nOrderHistoryDialog (JTable)\nCompareDialog\nAiDesignDialog\nVectorizeDialog\nNameNumberDialog" as dialogs <<JDialog>>
+class CartTableModel <<AbstractTableModel>>
+
+App --> MainFrame
+MainFrame *-- TopBar
+MainFrame *-- PatternPanel
+MainFrame *-- ShirtCanvas
+MainFrame *-- SidebarPanel
+MainFrame --> DesignController
+MainFrame --> SelectionModel
+MainFrame --> PrintActions
+MainFrame ..> dialogs : opens
+SidebarPanel *-- StickerGalleryPanel
+SidebarPanel *-- LayersPanel
+SidebarPanel *-- CustomizerPanel
+SidebarPanel *-- StudioPanel
+SidebarPanel *-- PriceCard
+ShirtCanvas *-- ShirtRenderer3D
+ShirtRenderer3D ..> ShirtPainter
+PatternPanel ..> ShirtPainter
+ShirtPainter ..> StickerImages
+PrintActions ..> TextEditPopup : opens
+PrintActions --> DesignController
+StickerGalleryPanel --> ImageUploader
+dialogs ..> CartTableModel
+PatternPanel --> DesignController
+ShirtCanvas --> DesignController
+CustomizerPanel --> DesignController
+LayersPanel --> DesignController
+TextEditPopup --> DesignController
+note bottom of DesignController
+  Every panel changes the design only through
+  DesignController.execute(Command); all panels are
+  DesignListeners of the DesignModel and repaint
+  themselves when it changes (MVC).
+end note
+@enduml
